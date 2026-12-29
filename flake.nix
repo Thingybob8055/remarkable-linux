@@ -12,7 +12,7 @@
       packages = forAll (pkgs: rec {
         rmcloud = pkgs.python3Packages.buildPythonApplication {
           pname = "rmcloud";
-          version = "0.2.0";
+          version = "0.1.0-beta";
           pyproject = true;
           src = ./.;
           build-system = [ pkgs.python3Packages.setuptools ];

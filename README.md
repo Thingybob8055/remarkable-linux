@@ -51,6 +51,40 @@ rmcloud has no Python dependencies beyond PyGObject and pycairo. The GUI needs
 It's developed and tested on NixOS with GTK 4.24 and libadwaita 1.10. The
 command-line client needs only Python ≥ 3.9.
 
+### Flatpak (any distribution, x86_64 and aarch64)
+
+Download `rmcloud-x86_64.flatpak` or `rmcloud-aarch64.flatpak` from the
+[latest release](https://github.com/Thingybob8055/remarkable-linux/releases), then:
+
+```sh
+# the GNOME runtime comes from Flathub; add it once if you haven't already
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+flatpak install --user rmcloud-x86_64.flatpak     # or rmcloud-aarch64.flatpak
+flatpak run io.github.rmcloud
+```
+
+rmcloud then appears in your app launcher. The sandbox only has network access; files
+are opened and saved through your desktop's file chooser portal. Settings and caches live
+in `~/.var/app/io.github.rmcloud/`. To update, install a newer bundle the same way;
+`flatpak uninstall io.github.rmcloud` removes it.
+
+To build the Flatpak yourself:
+
+```sh
+flatpak install --user flathub org.gnome.Sdk//51 org.gnome.Platform//51
+flatpak-builder --user --install --force-clean build io.github.rmcloud.yml
+flatpak run io.github.rmcloud
+# or make a single-file bundle:
+flatpak-builder --repo=repo --force-clean build io.github.rmcloud.yml
+flatpak build-bundle repo rmcloud.flatpak io.github.rmcloud \
+  --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+Release bundles for both architectures are built by GitHub Actions
+([.github/workflows/flatpak.yml](.github/workflows/flatpak.yml)) and attached to each
+tagged release.
+
 ### Nix (flake)
 
 ```sh
@@ -129,7 +163,8 @@ install -Dm644 data/io.github.rmcloud.desktop ~/.local/share/applications/io.git
 2. Enter it in rmcloud's sign-in screen, or run `rmcloud register <code>`.
 
 Tokens are stored in `~/.config/rmcloud/config.json` (mode 0600). Downloaded files
-are cached by content hash in `~/.cache/rmcloud`.
+are cached by content hash in `~/.cache/rmcloud`. Both follow `XDG_CONFIG_HOME` and
+`XDG_CACHE_HOME`; in the Flatpak they are under `~/.var/app/io.github.rmcloud/`.
 
 To try everything without an account, use `rmcloud-gui --demo`. It runs against a
 built-in mock cloud, and nothing leaves your machine.
@@ -198,3 +233,5 @@ python3 -m rmcloud.gui --demo
 | `rmcloud/gui.py`, `viewer.py`, `settings.py` | GTK 4 app, viewer and editor, preferences |
 | `rmcloud/mock.py` | mock cloud used by the tests and `--demo` |
 | `docs/PROTOCOL.md` | protocol and file-format notes |
+| `io.github.rmcloud.yml`, `data/` | Flatpak manifest, desktop entry, AppStream metadata |
+| `.github/workflows/flatpak.yml` | CI: Flatpak bundles for x86_64/aarch64, release uploads |

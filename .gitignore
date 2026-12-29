@@ -28,3 +28,9 @@ config.json
 official-templates.json
 *.exe
 *.rm
+
+# Flatpak
+.flatpak-builder/
+build-dir/
+repo/
+*.flatpak

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.rmcloud</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>rmcloud</name>
+  <summary>Browse, read and edit your reMarkable cloud documents</summary>
+  <developer id="io.github.thingybob8055">
+    <name>Thingybob8055</name>
+  </developer>
+  <description>
+    <p>
+      rmcloud is an unofficial Linux client for the reMarkable cloud. Browse and organise
+      your library, read PDFs with your tablet annotations, open handwritten notebooks
+      and make edits that sync back to your tablet.
+    </p>
+    <ul>
+      <li>Library: folders, pinned, recent, trash, search, import and export</li>
+      <li>PDF viewer with tablet annotations; notebooks with page templates</li>
+      <li>Editing: typed text, selection, copy and paste, layers, pages</li>
+      <li>Handwriting conversion and search</li>
+      <li>Pinch-to-zoom on Wayland touchpads and touchscreens</li>
+    </ul>
+    <p>Not affiliated with or endorsed by reMarkable AS.</p>
+  </description>
+  <launchable type="desktop-id">io.github.rmcloud.desktop</launchable>
+  <url type="homepage">https://github.com/Thingybob8055/remarkable-linux</url>
+  <url type="bugtracker">https://github.com/Thingybob8055/remarkable-linux/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Library</caption>
+      <image>https://raw.githubusercontent.com/Thingybob8055/remarkable-linux/main/docs/screenshots/library.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Notebook editing</caption>
+      <image>https://raw.githubusercontent.com/Thingybob8055/remarkable-linux/main/docs/screenshots/select.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <releases>
+    <release version="0.1~beta" date="2026-12-29">
+      <description><p>First beta release.</p></description>
+    </release>
+  </releases>
+</component>

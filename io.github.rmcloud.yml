@@ -1,0 +1,70 @@
+# Flatpak manifest for rmcloud.
+#   flatpak-builder --user --install --force-clean build io.github.rmcloud.yml
+app-id: io.github.rmcloud
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: rmcloud-gui
+finish-args:
+  - --share=network       # reMarkable cloud, handwriting service, template download
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Files are opened and saved through the xdg-desktop-portal file chooser, so no
+  # filesystem access is requested.
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /lib/cmake
+  - /share/gtk-doc
+  - /share/gir-1.0
+  - '*.a'
+  - '*.la'
+modules:
+  # PDF rendering: Poppler with its GLib bindings (not part of the GNOME runtime).
+  - name: poppler
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DENABLE_GLIB=ON
+      - -DENABLE_GOBJECT_INTROSPECTION=ON
+      - -DENABLE_CPP=OFF
+      - -DENABLE_QT5=OFF
+      - -DENABLE_QT6=OFF
+      - -DENABLE_UTILS=OFF
+      - -DENABLE_BOOST=OFF
+      - -DENABLE_NSS3=OFF
+      - -DENABLE_GPGME=OFF
+      - -DENABLE_PGP_SIGNATURES=OFF
+      - -DENABLE_LIBCURL=OFF
+      - -DENABLE_LIBOPENJPEG=none
+      - -DENABLE_LIBTIFF=OFF
+      - -DENABLE_LCMS=OFF
+      - -DENABLE_BROTLI=OFF
+      - -DENABLE_GTK_DOC=OFF
+      - -DBUILD_GTK_TESTS=OFF
+      - -DBUILD_CPP_TESTS=OFF
+      - -DBUILD_QT5_TESTS=OFF
+      - -DBUILD_QT6_TESTS=OFF
+      - -DBUILD_MANUAL_TESTS=OFF
+    sources:
+      - type: archive
+        url: https://poppler.freedesktop.org/poppler-26.11.0.tar.xz
+        sha256: 41c32680160addf5a8dd7a830e4869c01e9f6bee1abb91e44fabd1ba9d7828fb
+
+  - name: rmcloud
+    buildsystem: simple
+    build-commands:
+      - pip3 install --prefix=${FLATPAK_DEST} --no-deps --no-build-isolation .
+      - install -Dm644 rmcloud/icons/io.github.rmcloud.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/io.github.rmcloud.svg
+      - install -Dm644 data/io.github.rmcloud.desktop ${FLATPAK_DEST}/share/applications/io.github.rmcloud.desktop
+      - install -Dm644 data/io.github.rmcloud.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.rmcloud.metainfo.xml
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - .git
+          - build
+          - .flatpak-builder
+          - result

@@ -998,7 +998,7 @@ def run_gtk(demo: bool):
             d.present(self)
 
         def do_about(self):
-            Adw.AboutDialog(application_name="rmcloud", version="0.2", developer_name="rmcloud",
+            Adw.AboutDialog(application_name="rmcloud", version="0.1 beta", developer_name="rmcloud",
                             comments="An independent Linux client for the reMarkable cloud.\n"
                                      "Not affiliated with reMarkable AS.",
                             license_type=Gtk.License.CUSTOM, license="Personal use.").present(self)
@@ -1063,7 +1063,7 @@ def main(argv=None):
         c = client.Cloud(client.Config())
         c.auth.register("abcdefgh")
         shutil.rmtree(tmp + "/cache", ignore_errors=True)
-        real = Path.home() / ".cache" / "rmcloud" / "official-templates.json"
+        real = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "rmcloud" / "official-templates.json"
         if real.exists():  # reuse official templates the user already imported
             Path(tmp + "/cache").mkdir(parents=True, exist_ok=True)
             shutil.copy(real, tmp + "/cache/official-templates.json")

@@ -26,8 +26,11 @@ DISCOVERY_HOST = os.environ.get("RMCLOUD_DISCOVERY", "https://internal.cloud.rem
 USER_AGENT = "rmcloud/0.1"
 LOAD_WORKERS = int(os.environ.get("RMCLOUD_WORKERS", "16"))
 _CFG_LOCK = threading.RLock()
-CONFIG_DIR = Path(os.environ.get("RMCLOUD_CONFIG_DIR", Path.home() / ".config" / "rmcloud"))
-CACHE_DIR = Path(os.environ.get("RMCLOUD_CACHE_DIR", Path.home() / ".cache" / "rmcloud"))
+# XDG base directories (inside a Flatpak these point into ~/.var/app/io.github.rmcloud/)
+_XDG_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+_XDG_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+CONFIG_DIR = Path(os.environ.get("RMCLOUD_CONFIG_DIR", _XDG_CONFIG / "rmcloud"))
+CACHE_DIR = Path(os.environ.get("RMCLOUD_CACHE_DIR", _XDG_CACHE / "rmcloud"))
 
 
 class CloudError(RuntimeError):
