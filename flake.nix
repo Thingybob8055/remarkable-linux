@@ -20,6 +20,12 @@
           buildInputs = with pkgs; [ gtk4 libadwaita poppler_gi pango adwaita-icon-theme ];
           dependencies = [ pkgs.python3Packages.pygobject3 pkgs.python3Packages.pycairo ];
           nativeCheckInputs = [ pkgs.python3Packages.pycairo ];
+          postInstall = ''
+            install -Dm644 rmcloud/icons/io.github.rmcloud.svg \
+              $out/share/icons/hicolor/scalable/apps/io.github.rmcloud.svg
+            install -Dm644 data/io.github.rmcloud.desktop \
+              $out/share/applications/io.github.rmcloud.desktop
+          '';
           checkPhase = ''
             runHook preCheck
             python -m unittest discover -s tests -t .

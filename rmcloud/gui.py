@@ -239,22 +239,7 @@ def run_gtk(demo: bool):
             page.add_top_bar(Adw.HeaderBar(show_title=False))
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14,
                           valign=Gtk.Align.CENTER, margin_start=24, margin_end=24)
-            logo = Gtk.DrawingArea(content_width=72, content_height=72, halign=Gtk.Align.CENTER)
-
-            def draw_logo(_a, cr, w, h, *_):
-                cr.set_source_rgb(0.85, 0.39, 0.23)
-                cr.arc(w / 2, h / 2, w / 2 - 2, 0, 2 * math.pi)
-                cr.fill()
-                cr.set_source_rgb(1, 1, 1)
-                cr.set_line_width(6)
-                cr.set_line_cap(cairo.LINE_CAP_ROUND)
-                cr.set_line_join(cairo.LINE_JOIN_ROUND)
-                cr.move_to(w * 0.3, h * 0.68)
-                cr.line_to(w * 0.5, h * 0.3)
-                cr.line_to(w * 0.7, h * 0.68)
-                cr.stroke()
-            logo.set_draw_func(draw_logo)
-            box.append(logo)
+            box.append(Gtk.Image(icon_name=APP_ID, pixel_size=96, halign=Gtk.Align.CENTER))
             box.append(Gtk.Label(label="Connect rmcloud", css_classes=["title-1"]))
             hint = Gtk.Label(use_markup=True, justify=Gtk.Justification.CENTER, wrap=True,
                              css_classes=["dim-label"])
@@ -297,7 +282,10 @@ def run_gtk(demo: bool):
             split = Adw.OverlaySplitView(min_sidebar_width=200, max_sidebar_width=260)
             # sidebar
             sb = Adw.ToolbarView()
-            sh = Adw.HeaderBar(title_widget=Adw.WindowTitle(title="rmcloud"))
+            brand = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+            brand.append(Gtk.Image(icon_name=APP_ID, pixel_size=22))
+            brand.append(Gtk.Label(label="rmcloud", css_classes=["heading"]))
+            sh = Adw.HeaderBar(title_widget=brand)
             sb.add_top_bar(sh)
             self.nav = Gtk.ListBox(css_classes=["navigation-sidebar"])
             for key, label, icon in VIEWS:
@@ -1025,6 +1013,10 @@ def run_gtk(demo: bool):
 
         def do_startup(self):
             Adw.Application.do_startup(self)
+            # app icon: bundled SVG (works from a checkout or a pip/Nix install)
+            Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(
+                str(Path(__file__).resolve().parent / "icons"))
+            Gtk.Window.set_default_icon_name(APP_ID)
             prov = Gtk.CssProvider()
             prov.load_from_string(CSS + viewer.CSS)
             Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,

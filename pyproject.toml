@@ -16,3 +16,6 @@ rmcloud-gui = "rmcloud.gui:main"
 
 [tool.setuptools]
 packages = ["rmcloud"]
+
+[tool.setuptools.package-data]
+rmcloud = ["icons/*.svg"]

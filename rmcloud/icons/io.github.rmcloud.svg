@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- rmcloud app icon: a ruled sheet with a handwritten stroke and a sync cloud. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ec8256"/>
+      <stop offset="1" stop-color="#c9532a"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f3efe7"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#5a1e08" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- tile -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="120" rx="54" fill="#ffffff" opacity="0.08"/>
+
+  <!-- sheet with folded corner, tilted slightly -->
+  <g transform="rotate(-6 122 126)" filter="url(#shadow)">
+    <path d="M66 42 H152 L186 76 V206 a10 10 0 0 1 -10 10 H66 a10 10 0 0 1 -10 -10 V52 a10 10 0 0 1 10 -10 Z"
+          fill="url(#paper)"/>
+    <path d="M152 42 V66 a10 10 0 0 0 10 10 H186 Z" fill="#e2dccf"/>
+    <!-- ruled lines -->
+    <g stroke="#d8d3c9" stroke-width="3" stroke-linecap="round">
+      <line x1="76" y1="98" x2="166" y2="98"/>
+      <line x1="76" y1="122" x2="166" y2="122"/>
+      <line x1="76" y1="146" x2="166" y2="146"/>
+      <line x1="76" y1="170" x2="136" y2="170"/>
+    </g>
+    <!-- handwritten stroke -->
+    <path d="M78 116 C88 92 98 92 102 110 C106 128 114 128 122 104 C128 88 138 90 140 106
+             C142 120 150 122 160 108"
+          fill="none" stroke="#2b2f36" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- sync cloud -->
+  <g filter="url(#shadow)">
+    <path d="M150 214 H212 a26 26 0 0 0 2 -52 a34 34 0 0 0 -64 -6 a28 28 0 0 0 0 58 Z"
+          fill="#ffffff"/>
+    <g fill="none" stroke="#c9532a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M163 186 a19 19 0 0 1 33 -9"/>
+      <path d="M198 168 v11 h-11"/>
+      <path d="M201 194 a19 19 0 0 1 -33 9"/>
+      <path d="M166 212 v-11 h11"/>
+    </g>
+  </g>
+</svg>

@@ -1,3 +1,5 @@
+<p align="center"><img src="rmcloud/icons/io.github.rmcloud.svg" width="128" alt="rmcloud icon"></p>
+
 # rmcloud: reMarkable cloud on Linux
 
 rmcloud is an **unofficial, native Linux desktop app** for the reMarkable cloud. It's
@@ -111,6 +113,15 @@ With the system libraries above installed:
 pip install --user .          # installs the `rmcloud` and `rmcloud-gui` commands
 rmcloud-gui
 ```
+
+To add rmcloud to your desktop's app launcher after a pip install:
+
+```sh
+install -Dm644 rmcloud/icons/io.github.rmcloud.svg ~/.local/share/icons/hicolor/scalable/apps/io.github.rmcloud.svg
+install -Dm644 data/io.github.rmcloud.desktop ~/.local/share/applications/io.github.rmcloud.desktop
+```
+
+(The Nix package installs both automatically.)
 
 ## First run
 

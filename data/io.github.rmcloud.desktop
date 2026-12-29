@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=rmcloud
+GenericName=reMarkable Cloud Client
+Comment=Browse, read and edit your reMarkable cloud documents
+Exec=rmcloud-gui
+Icon=io.github.rmcloud
+Terminal=false
+Categories=Office;Viewer;Graphics;
+Keywords=remarkable;notes;pdf;notebook;ebook;handwriting;
+StartupWMClass=rmcloud
+StartupNotify=true
