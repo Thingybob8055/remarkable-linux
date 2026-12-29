@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rmcloud"
+version = "0.2.0"
+description = "Unofficial Linux client for the reMarkable cloud: library, viewer and editor"
+requires-python = ">=3.9"
+
+[project.scripts]
+rmcloud = "rmcloud.cli:main"
+
+[project.gui-scripts]
+rmcloud-gui = "rmcloud.gui:main"
+
+[tool.setuptools]
+packages = ["rmcloud"]

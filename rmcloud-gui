@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run rmcloud from a source checkout.
+#   ./rmcloud-gui            your account
+#   ./rmcloud-gui --demo     built-in mock cloud (no account, nothing leaves your machine)
+# Uses the system Python if it has GTK 4 + libadwaita + Poppler bindings, otherwise shell.nix.
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+check='import gi; gi.require_version("Gtk","4.0"); gi.require_version("Adw","1"); gi.require_version("Poppler","0.18")'
+if python3 -c "$check" 2>/dev/null; then
+  cd "$here" && exec python3 -m rmcloud.gui "$@"
+fi
+if command -v nix-shell >/dev/null; then
+  args=""
+  [ $# -gt 0 ] && args=$(printf '%q ' "$@")
+  exec nix-shell "$here/shell.nix" --run "cd '$here' && exec python3 -m rmcloud.gui $args"
+fi
+echo "rmcloud needs GTK 4, libadwaita and Poppler GObject bindings; see README.md" >&2
+exit 1

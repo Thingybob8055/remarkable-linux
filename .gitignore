@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Nix / direnv
+result
+result-*
+.direnv/
+
+# Editors, OS, tooling
+.vscode/
+.idea/
+*.swp
+.DS_Store
+.claude/
+
+# Local runtime data (never commit tokens, caches or extracted reMarkable files)
+*.tmp
+config.json
+official-templates.json
+*.exe
+*.rm
