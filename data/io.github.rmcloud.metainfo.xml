@@ -43,6 +43,9 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.1.2~beta" date="2026-12-29">
+      <description><p>App icon: the sync arrows are now centred in the cloud.</p></description>
+    </release>
     <release version="0.1.1~beta" date="2026-12-29">
       <description><p>Library thumbnails now download automatically (notebooks and PDFs up to 25 MB), configurable in Preferences.</p></description>
     </release>

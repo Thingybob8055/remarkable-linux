@@ -1006,7 +1006,7 @@ def run_gtk(demo: bool):
             d.present(self)
 
         def do_about(self):
-            Adw.AboutDialog(application_name="rmcloud", version="0.1.1 beta", developer_name="rmcloud",
+            Adw.AboutDialog(application_name="rmcloud", version="0.1.2 beta", developer_name="rmcloud",
                             comments="An independent Linux client for the reMarkable cloud.\n"
                                      "Not affiliated with reMarkable AS.",
                             license_type=Gtk.License.GPL_3_0, website="https://github.com/Thingybob8055/remarkable-linux").present(self)
