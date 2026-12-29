@@ -107,10 +107,13 @@ def _pick(cands: list[dict]) -> dict:
     return max(cands, key=score)
 
 
-def import_from(path: str | os.PathLike) -> dict:
-    """Extract definitions from ``path`` and cache them. Returns the cache document."""
+def import_from(path: str | os.PathLike, data: bytes | None = None, label: str | None = None) -> dict:
+    """Extract definitions from ``path`` (or from ``data``) and cache them."""
     p = Path(path)
-    defs, indexes = _scan_folder(p) if p.is_dir() else _scan_binary(p.read_bytes())
+    if data is not None:
+        defs, indexes = _scan_binary(data)
+    else:
+        defs, indexes = _scan_folder(p) if p.is_dir() else _scan_binary(p.read_bytes())
     defs = [d for d in defs if isinstance(d.get("items"), list)]
     if not defs:
         raise ValueError("no reMarkable template definitions found there")
@@ -140,7 +143,7 @@ def import_from(path: str | os.PathLike) -> dict:
     for d in defs:  # folder imports: files named after the filename users see
         if d.get("_filename") and d["_filename"] not in table:
             table[d["_filename"]] = d
-    doc = {"source": str(p), "imported": int(time.time()), "templates": table}
+    doc = {"source": label or str(p), "imported": int(time.time()), "templates": table}
     CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
     tmp = CACHE_FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(doc))
@@ -206,3 +209,53 @@ def candidates() -> list[Path]:
     for pat in pats:
         out += [p for p in home.glob(pat) if p.is_file()]
     return out
+
+
+# ---- fetch from reMarkable ------------------------------------------------------------------
+
+INSTALLER_URL = "https://downloads.remarkable.com/latest/windows"
+
+
+def fetch_from_remarkable(progress=None, url: str = INSTALLER_URL) -> dict:
+    """Download the official Windows installer from reMarkable, read the templates out of
+    reMarkable.exe inside it, cache them, and discard the download.
+
+    ``progress(done_bytes, total_bytes, phase)`` is called while downloading/extracting.
+    """
+    import tempfile
+    import urllib.request
+
+    from . import sevenzip
+    from .client import USER_AGENT
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryFile(dir=CACHE_DIR) as tmp:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            final_url = r.geturl()
+            if not final_url.startswith("https://downloads.remarkable.com/"):
+                raise ValueError(f"unexpected download location: {final_url}")
+            total = int(r.headers.get("Content-Length") or 0)
+            done = 0
+            while True:
+                chunk = r.read(1 << 20)
+                if not chunk:
+                    break
+                tmp.write(chunk)
+                done += len(chunk)
+                if progress:
+                    progress(done, total, "download")
+        if progress:
+            progress(done, total, "extract")
+        tmp.seek(0)
+        data = tmp.read()
+    exe = None
+    for archive in sevenzip.archives_in(data):
+        entry = archive.find("reMarkable.exe")
+        if entry:
+            exe = archive.read(entry)  # CRC-checked
+            break
+    del data
+    if exe is None:
+        raise ValueError("reMarkable.exe not found in the downloaded installer")
+    name = final_url.rsplit("/", 1)[-1]
+    return import_from(name, data=exe, label=f"{name} (downloaded from reMarkable)")

@@ -121,6 +121,29 @@ def cmd_rm(c: Cloud, a):
     print("moved to trash; generation", c.trash(a.path).get("generation"))
 
 
+def cmd_templates(c, a):
+    from . import official_templates as OT
+    if a.action == "status":
+        print(OT.status())
+    elif a.action == "clear":
+        OT.clear()
+        print("official templates removed; built-in approximations will be used")
+    elif a.action == "import":
+        if not a.path:
+            raise CloudError("usage: rmcloud templates import <reMarkable.exe | folder>")
+        OT.import_from(a.path)
+        print(OT.status())
+    elif a.action == "fetch":
+        def progress(done, total, phase):
+            if phase == "extract":
+                print("\rextracting templates…" + " " * 20, end="", flush=True)
+            elif total:
+                print(f"\rdownloading the reMarkable installer: {done * 100 // total}% "
+                      f"({done >> 20}/{total >> 20} MB)", end="", flush=True)
+        OT.fetch_from_remarkable(progress)
+        print("\r" + OT.status() + " " * 20)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="rmcloud", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -162,8 +185,15 @@ def main(argv=None):
     s = sub.add_parser("rm", help="move to trash")
     s.add_argument("path")
     s.set_defaults(fn=cmd_rm)
+    s = sub.add_parser("templates", help="official page templates: fetch | import PATH | status | clear")
+    s.add_argument("action", choices=["fetch", "import", "status", "clear"])
+    s.add_argument("path", nargs="?")
+    s.set_defaults(fn=cmd_templates)
     a = p.parse_args(argv)
     try:
+        if a.fn is cmd_templates:
+            a.fn(None, a)
+            return 0
         a.fn(Cloud(), a)
     except CloudError as e:
         print("error:", e, file=sys.stderr)

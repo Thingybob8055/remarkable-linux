@@ -132,19 +132,26 @@ rmcloud get "/Papers/Some paper"   # download a PDF/EPUB (or --raw for all files
 rmcloud mirror ~/remarkable        # download everything as a folder tree
 rmcloud put book.epub -f /Reading  # upload
 rmcloud mkdir /Inbox; rmcloud mv /Inbox/x /Archive; rmcloud rename /x y; rmcloud rm /x
+rmcloud templates fetch            # official page templates (see below)
 ```
 
 ## Official page templates
 
 By default, notebook pages use rmcloud's own approximations of the common templates
-(lined, US College/Legal, grid, dots, checklist).
+(lined, US College/Legal, grid, dots, checklist). To get pages that look exactly like the
+official app, open **Preferences → Official templates** and click **Download**, or run:
 
-To get pages that look exactly like the official app, open **Preferences → Official
-templates** and point rmcloud at your own copy of the reMarkable desktop app
-(`reMarkable.exe`, from the Windows installer) or at a folder of `.template` files.
-rmcloud reads the template definitions from there, caches them in
-`~/.cache/rmcloud`, and draws them with its own renderer. No template files are
-distributed with rmcloud.
+```sh
+rmcloud templates fetch      # download the official installer from reMarkable, read its templates
+rmcloud templates status
+```
+
+This downloads reMarkable's own Windows installer (about 100 MB) from
+`downloads.remarkable.com`, reads the template definitions out of the app inside it
+(using a small built-in 7-Zip reader), caches them in `~/.cache/rmcloud`, and deletes
+the download. You can instead point rmcloud at a `reMarkable.exe` you already have, or a
+folder of `.template` files: **Choose app… / Folder…**, or
+`rmcloud templates import <path>`. No reMarkable files are distributed with rmcloud.
 
 ## Safety
 
@@ -176,6 +183,7 @@ python3 -m rmcloud.gui --demo
 | `rmcloud/pages.py` | page order and page insertion (`.content`) |
 | `rmcloud/hwr.py` | handwriting recognition and search index |
 | `rmcloud/templates.py`, `template_engine.py`, `official_templates.py` | page templates |
+| `rmcloud/sevenzip.py` | minimal 7-Zip reader used to fetch the official templates |
 | `rmcloud/gui.py`, `viewer.py`, `settings.py` | GTK 4 app, viewer and editor, preferences |
 | `rmcloud/mock.py` | mock cloud used by the tests and `--demo` |
 | `docs/PROTOCOL.md` | protocol and file-format notes |

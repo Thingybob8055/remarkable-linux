@@ -108,9 +108,10 @@ def build_dialog(app_window, cloud, settings: dict, on_change, on_sign_out):
     from . import official_templates as OT
     otg = Adw.PreferencesGroup(
         title="Official templates",
-        description="Draw page templates exactly like the official app, using the template "
-                    "definitions from your own copy of the reMarkable desktop app (reMarkable.exe) "
-                    "or a folder of .template files. Nothing is bundled with rmcloud.")
+        description="Draw page templates exactly like the official app. Download fetches the "
+                    "official installer from reMarkable and reads the templates from it; or choose "
+                    "your own reMarkable.exe or a folder of .template files. Nothing is bundled "
+                    "with rmcloud.")
     ot_row = Adw.ActionRow(title="Template source", subtitle=OT.status())
     ot_row.set_subtitle_lines(2)
 
@@ -147,6 +148,31 @@ def build_dialog(app_window, cloud, settings: dict, on_change, on_sign_out):
             flt.append(ff)
             d.set_filters(flt)
             d.open(app_window, None, done)
+    def ot_fetch(_b):
+        import threading
+        from gi.repository import GLib
+        dl_btn.set_sensitive(False)
+
+        def progress(done, total, phase):
+            msg = ("Extracting templates…" if phase == "extract" else
+                   f"Downloading from reMarkable… {done * 100 // total}% ({done >> 20}/{total >> 20} MB)"
+                   if total else f"Downloading from reMarkable… {done >> 20} MB")
+            GLib.idle_add(lambda: (ot_row.set_subtitle(msg), False)[1])
+
+        def job():
+            try:
+                OT.fetch_from_remarkable(progress)
+                msg = OT.status()
+            except Exception as e:  # noqa: BLE001
+                msg = f"Download failed: {e}"
+            GLib.idle_add(lambda: (ot_row.set_subtitle(msg), dl_btn.set_sensitive(True),
+                                   on_change("templates"), False)[3])
+        threading.Thread(target=job, daemon=True).start()
+    dl_btn = Gtk.Button(label="Download", valign=Gtk.Align.CENTER, css_classes=["suggested-action"],
+                        tooltip_text="Download the official Windows installer (about 100 MB) from "
+                                     "reMarkable and read the templates from it")
+    dl_btn.connect("clicked", ot_fetch)
+    ot_row.add_suffix(dl_btn)
     for label, folder in (("Choose app…", False), ("Folder…", True)):
         b = Gtk.Button(label=label, valign=Gtk.Align.CENTER)
         b.connect("clicked", ot_choose, folder)
