@@ -435,27 +435,38 @@ def run_gtk(demo: bool):
 
         # -- thumbnails
         def queue_thumbs(self):
-            """First-page previews for PDFs and notebooks: always from cache, or downloaded
-            when the "PDF thumbnails" setting is on."""
+            """First-page previews for PDFs and notebooks.
+
+            Order: memory -> disk thumbnail cache (instant, survives restarts) -> render from
+            downloaded files (or download them when the "PDF thumbnails" setting is on).
+            """
+            from . import thumbcache
             fetch = self.settings["thumbnails"]
+            tmpl_on = bool(self.settings["templates"])
             for n in self.nodes.values():
                 if n.file_type not in ("pdf", "notebook") or n.id in self.thumbs or n.parent == "trash":
                     continue
+                k = thumbcache.key(n.entry.hash, tmpl_on)
+                can_render = True
                 if not fetch:
                     needed = [e for e in n.index.entries
                               if e.path.endswith((".content", ".pdf")) or e.path.endswith(".rm")]
-                    if not needed or not all(self.cloud.is_cached(e) for e in needed
-                                             if not e.path.endswith(".rm")):
-                        continue
+                    can_render = bool(needed) and all(self.cloud.is_cached(e) for e in needed
+                                                      if not e.path.endswith(".rm"))
                     if n.file_type == "notebook" and not any(self.cloud.is_cached(e) for e in needed
                                                              if e.path.endswith(".rm")):
-                        continue
+                        can_render = False
                 self.thumbs[n.id] = None  # in progress
 
-                def job(n=n):
-                    try:
-                        surf = self.load_source(n, first_page_only=True).thumbnail(2 * (TILE_W - 28))
-                    except Exception:  # noqa: BLE001 - keep the generic icon
+                def job(n=n, k=k, can_render=can_render):
+                    surf = thumbcache.load(k)
+                    if surf is None and can_render:
+                        try:
+                            surf = self.load_source(n, first_page_only=True).thumbnail(2 * (TILE_W - 28))
+                            thumbcache.save(k, surf)
+                        except Exception:  # noqa: BLE001 - keep the generic icon
+                            surf = None
+                    if surf is None:
                         self.thumbs.pop(n.id, None)
                         return
                     GLib.idle_add(lambda: (self._set_thumb(n.id, surf), False)[1])
@@ -968,7 +979,7 @@ def run_gtk(demo: bool):
             def changed(key):
                 if key == "color_scheme":
                     self.apply_style()
-                elif key == "templates":
+                elif key in ("templates", "thumbcache"):
                     self.thumbs.clear()
                     self.render()
                     self.queue_thumbs()

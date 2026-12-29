@@ -190,6 +190,18 @@ def build_dialog(app_window, cloud, settings: dict, on_change, on_sign_out):
     clear.connect("clicked", do_clear)
     cache_row.add_suffix(clear)
     sync.add(cache_row)
+    from . import thumbcache
+    th_row = Adw.ActionRow(title="Thumbnail cache",
+                           subtitle=f"{human(thumbcache.size())} in {thumbcache.THUMB_DIR}")
+    th_clear = Gtk.Button(label="Clear", valign=Gtk.Align.CENTER)
+
+    def do_clear_thumbs(_b):
+        thumbcache.clear()
+        th_row.set_subtitle(f"0 B in {thumbcache.THUMB_DIR}")
+        on_change("thumbcache")
+    th_clear.connect("clicked", do_clear_thumbs)
+    th_row.add_suffix(th_clear)
+    sync.add(th_row)
     page.add(sync)
     dlg.add(page)
 
