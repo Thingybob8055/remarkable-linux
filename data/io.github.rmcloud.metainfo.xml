@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.rmcloud</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-proprietary</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>rmcloud</name>
   <summary>Browse, read and edit your reMarkable cloud documents</summary>
   <developer id="io.github.thingybob8055">

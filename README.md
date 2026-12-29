@@ -11,7 +11,7 @@ It talks to the same cloud service as the official apps. The protocol and the fi
 formats were documented independently; see [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 > rmcloud is not affiliated with or endorsed by reMarkable AS. It contains no
-> reMarkable code or artwork.
+> reMarkable code or artwork. It's free software under the GPL-3.0-or-later license.
 
 ![Library](docs/screenshots/library.png)
 
@@ -235,3 +235,12 @@ python3 -m rmcloud.gui --demo
 | `docs/PROTOCOL.md` | protocol and file-format notes |
 | `io.github.rmcloud.yml`, `data/` | Flatpak manifest, desktop entry, AppStream metadata |
 | `.github/workflows/flatpak.yml` | CI: Flatpak bundles for x86_64/aarch64, release uploads |
+
+## License
+
+rmcloud is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See [LICENSE](LICENSE).
+
+reMarkable is a trademark of reMarkable AS. rmcloud is an independent project and is not
+affiliated with or endorsed by reMarkable AS.

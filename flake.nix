@@ -34,6 +34,7 @@
           meta = {
             description = "Unofficial Linux client for the reMarkable cloud (library, viewer, editor)";
             mainProgram = "rmcloud-gui";
+            license = pkgs.lib.licenses.gpl3Plus;
             platforms = pkgs.lib.platforms.linux;
           };
         };

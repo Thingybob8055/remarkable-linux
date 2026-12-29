@@ -7,6 +7,13 @@ name = "rmcloud"
 version = "0.1.0b1"
 description = "Unofficial Linux client for the reMarkable cloud: library, viewer and editor"
 requires-python = ">=3.9"
+license = {text = "GPL-3.0-or-later"}
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Environment :: X11 Applications :: GTK",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
 
 [project.scripts]
 rmcloud = "rmcloud.cli:main"

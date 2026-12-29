@@ -1001,7 +1001,7 @@ def run_gtk(demo: bool):
             Adw.AboutDialog(application_name="rmcloud", version="0.1 beta", developer_name="rmcloud",
                             comments="An independent Linux client for the reMarkable cloud.\n"
                                      "Not affiliated with reMarkable AS.",
-                            license_type=Gtk.License.CUSTOM, license="Personal use.").present(self)
+                            license_type=Gtk.License.GPL_3_0, website="https://github.com/Thingybob8055/remarkable-linux").present(self)
 
     from gi.repository import GObject
     GObject_BIDIR = GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
