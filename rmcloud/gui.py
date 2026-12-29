@@ -30,6 +30,7 @@ VIEWS = [("library", "My files", "folder-symbolic"),
 TYPE_COLORS = {"pdf": (0.76, 0.25, 0.18), "epub": (0.23, 0.49, 0.35),
                "notebook": (0.24, 0.35, 0.60), "": (0.42, 0.45, 0.50)}
 TILE_W, ART_H = 140, 168
+THUMB_PDF_LIMIT = 25 * 1024 * 1024  # "auto" thumbnails download PDFs up to this size
 
 CSS = """
 @define-color accent_bg_color #d9643a;
@@ -429,16 +430,23 @@ def run_gtk(demo: bool):
             downloaded files (or download them when the "PDF thumbnails" setting is on).
             """
             from . import thumbcache
-            fetch = self.settings["thumbnails"]
+            policy = self.settings["thumb_fetch"]
             tmpl_on = bool(self.settings["templates"])
             for n in self.nodes.values():
                 if n.file_type not in ("pdf", "notebook") or n.id in self.thumbs or n.parent == "trash":
                     continue
                 k = thumbcache.key(n.entry.hash, tmpl_on)
-                can_render = True
-                if not fetch:
-                    needed = [e for e in n.index.entries
-                              if e.path.endswith((".content", ".pdf")) or e.path.endswith(".rm")]
+                needed = [e for e in n.index.entries
+                          if e.path.endswith((".content", ".pdf")) or e.path.endswith(".rm")]
+                pdf = n.index.get(f"{n.id}.pdf")
+                if policy == "all":
+                    can_render = bool(needed)
+                elif policy == "auto":  # notebooks are tiny; PDFs only up to a size limit
+                    can_render = bool(needed) and (n.file_type == "notebook" or
+                                                   (pdf is not None and pdf.size <= THUMB_PDF_LIMIT))
+                else:
+                    can_render = False
+                if not can_render:  # fall back to whatever is already downloaded
                     can_render = bool(needed) and all(self.cloud.is_cached(e) for e in needed
                                                       if not e.path.endswith(".rm"))
                     if n.file_type == "notebook" and not any(self.cloud.is_cached(e) for e in needed
@@ -971,7 +979,7 @@ def run_gtk(demo: bool):
                     self.thumbs.clear()
                     self.render()
                     self.queue_thumbs()
-                elif key == "thumbnails":
+                elif key == "thumb_fetch":
                     self.queue_thumbs()
                 elif key == "file_dialog":
                     self.toast("The new file chooser is used after restarting rmcloud")
@@ -998,7 +1006,7 @@ def run_gtk(demo: bool):
             d.present(self)
 
         def do_about(self):
-            Adw.AboutDialog(application_name="rmcloud", version="0.1 beta", developer_name="rmcloud",
+            Adw.AboutDialog(application_name="rmcloud", version="0.1.1 beta", developer_name="rmcloud",
                             comments="An independent Linux client for the reMarkable cloud.\n"
                                      "Not affiliated with reMarkable AS.",
                             license_type=Gtk.License.GPL_3_0, website="https://github.com/Thingybob8055/remarkable-linux").present(self)

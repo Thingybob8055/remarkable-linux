@@ -10,7 +10,7 @@ DEFAULTS = {
     "default_zoom": "fit-width",  # fit-width | fit-page | 100
     "color_scheme": "system",     # system | light | dark
     "templates": True,            # draw page templates (lines, grid, dots, …) under notebook ink
-    "thumbnails": False,          # download PDFs in the background to show first-page thumbnails
+    "thumb_fetch": "auto",        # download files for thumbnails: auto | all | none
     "workers": 16,                # parallel downloads during sync
     "hwr_lang": "en_US",          # handwriting conversion / search language
 }
@@ -20,6 +20,8 @@ CHOICES = {
     "file_dialog": [("portal", "Desktop portal"), ("gtk", "GTK built-in")],
     "default_zoom": [("fit-width", "Fit width"), ("fit-page", "Fit page"), ("100", "100 %")],
     "color_scheme": [("system", "Follow system"), ("light", "Light"), ("dark", "Dark")],
+    "thumb_fetch": [("auto", "Notebooks and PDFs up to 25 MB"), ("all", "Everything"),
+                    ("none", "Nothing (only already-downloaded files)")],
 }
 
 
@@ -85,15 +87,8 @@ def build_dialog(app_window, cloud, settings: dict, on_change, on_sign_out):
         on_change("templates")
     tmpl.connect("notify::active", tmpl_changed)
     docs.add(tmpl)
-    thumbs = Adw.SwitchRow(title="PDF thumbnails",
-                           subtitle="Downloads PDFs in the background to preview their first page")
-    thumbs.set_active(bool(settings["thumbnails"]))
-
-    def thumbs_changed(r, _p):
-        settings["thumbnails"] = r.get_active()
-        save(cloud.cfg, settings)
-        on_change("thumbnails")
-    thumbs.connect("notify::active", thumbs_changed)
+    thumbs = combo("thumb_fetch", "Download for thumbnails",
+                   "Thumbnails are cached, so each document is downloaded once")
     docs.add(thumbs)
     page.add(docs)
 
